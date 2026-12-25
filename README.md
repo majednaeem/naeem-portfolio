@@ -1,7 +1,7 @@
 # Majedul Islam Naeem · Portfolio
 
 <p align="center">
-  <a href="https://majednaeem.github.io/naeem-portfolio/"><img src="https://img.shields.io/badge/Live_site-Visit-695aa6?style=for-the-badge&logo=googlechrome&logoColor=white"/></a>
+  <a href="https://majednaeem.github.io/naeem-portfolio/"><img src="https://img.shields.io/badge/Live_site-Visit-1a56d6?style=for-the-badge&logo=googlechrome&logoColor=white"/></a>
   <img src="https://img.shields.io/badge/GitHub_Pages-deployed-222?style=for-the-badge&logo=github"/>
 </p>
 
@@ -16,10 +16,10 @@ awards, and volunteering.
 
 | Section | What's there |
 |---|---|
-| Home | A 3D line follower that really follows the line, with live Kp, Kd and speed controls |
+| Home | A 3D line follower that really follows the line, with live speed and steering controls |
 | About | Who I am and what I build |
 | Skills | The robot taken apart, one skill per part |
-| Projects | Six projects, each as an animated 3D model |
+| Projects | Six projects in plain words, each with a labelled 3D model |
 | Volunteering | Eight community activities on one 3D island |
 | Journey | Experience and education |
 | Awards | Robotics competitions and achievements |
@@ -38,7 +38,7 @@ awards, and volunteering.
 | `css/style.css` | Colours, type and layout |
 | `js/sim.js` | Track, IR sensors and the steering controller |
 | `js/models.js` | The 3D models |
-| `js/stages.js` | The four animated scenes |
+| `js/stages.js` | The animated scenes |
 | `js/main.js` | Menu, scrolling, robot controls, email form |
 
 ## Run locally

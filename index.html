@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Majedul Islam Naeem | Robotics and IoT developer</title>
 <meta name="description" content="Majedul Islam Naeem builds robots, IoT devices and circuits in Sylhet, Bangladesh. Bangladesh representative at the World Robot Olympiad 2025, Singapore.">
-<meta name="theme-color" content="#0a3d2d">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Majedul Islam Naeem | Robotics and IoT developer">
 <meta property="og:description" content="Majedul Islam Naeem builds robots, IoT devices and circuits in Sylhet, Bangladesh. Bangladesh representative at the World Robot Olympiad 2025, Singapore.">
 <meta property="og:url" content="https://majednaeem.github.io/naeem-portfolio/">
 <meta property="og:image" content="https://majednaeem.github.io/naeem-portfolio/screenshots/home.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a3d2d'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e8332c'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101c2e'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%233f82ff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.className = 'js'</script>
 </head>
@@ -23,8 +23,8 @@
   <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu" aria-label="Main">
     <a href="#about">About</a>
-    <a href="#skills">Skills</a>
     <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
     <a href="#volunteering">Volunteering</a>
     <a href="#journey">Journey</a>
     <a href="#awards">Awards</a>
@@ -38,16 +38,16 @@
   <div class="shade"></div>
   <div class="hero-text">
     <h1>Majedul Islam Naeem</h1>
-    <p>Robotics, IoT and hardware developer from Sylhet. I represented Bangladesh at the World Robot Olympiad 2025 in Singapore.</p>
-    <div class="row"><a class="btn red" href="#projects">See my projects</a><a class="btn ghost" href="#contact">Contact me</a></div>
+    <p>I build robots and smart devices that solve everyday problems. I’m an engineering student in Sylhet, and I represented Bangladesh at the World Robot Olympiad 2025 in Singapore.</p>
+    <div class="row"><a class="btn main" href="#projects">See my projects</a><a class="btn ghost" href="#contact">Contact me</a></div>
   </div>
   <form class="tuner" id="tuner" aria-label="Tune the robot">
-    <div class="tuner-top"><b>Tune the robot</b><span id="state" role="status">On the line</span></div>
+    <div class="tuner-top"><b>This robot drives itself</b><span id="state" role="status">Following the line</span></div>
+    <p>Its eight sensors watch the black line. Change the settings and see how well it copes.</p>
     <div class="ir" id="ir" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="knobs">
-      <label for="kp">Steering (Kp) <output id="kp-v">9</output><input type="range" id="kp" min="1" max="20" step="0.5" value="9"></label>
-      <label for="kd">Damping (Kd) <output id="kd-v">0.6</output><input type="range" id="kd" min="0" max="2" step="0.1" value="0.6"></label>
       <label for="sp">Speed <output id="sp-v">3.2</output><input type="range" id="sp" min="1" max="7" step="0.2" value="3.2"></label>
+      <label for="kp">Steering strength <output id="kp-v">9</output><input type="range" id="kp" min="1" max="20" step="0.5" value="9"></label>
     </div>
     <button type="reset">Reset</button>
   </form>
@@ -68,12 +68,44 @@
   </dl>
 </section>
 
+<section class="band projects" id="projects">
+  <h2>Things I’ve built</h2>
+  <p>Six projects, each with a 3D model showing its main parts.</p>
+  <div class="cards">
+    <article class="card">
+      <div class="view" aria-hidden="true"><canvas></canvas><svg></svg><span class="pin" data-at="0.3,0.88">Sensors see the line</span><span class="pin" data-at="0.3,0.06">Computer decides</span><span class="pin" data-at="0.82,0.1">Motors steer</span></div>
+      <div class="info"><h3>Line follower robot</h3><p>A small robot that drives along a black line by itself, at high speed, with nobody steering it.</p><p class="for">Uses IR sensors and PID control. Winner of multiple national and international awards.</p></div>
+    </article>
+    <article class="card">
+      <div class="view" aria-hidden="true"><canvas></canvas><svg></svg><span class="pin" data-at="0.3,0.06">Camera</span><span class="pin" data-at="0.2,0.36">Distance sensor</span><span class="pin" data-at="0.16,0.88">Obstacle</span></div>
+      <div class="info"><h3>Self-driving robot prototype</h3><p>A small robot car that finds its own way and drives around obstacles without a driver.</p><p class="for">Uses obstacle avoidance, sensor fusion and custom path planning.</p></div>
+    </article>
+    <article class="card">
+      <div class="view" aria-hidden="true"><canvas></canvas><svg></svg><span class="pin" data-at="0.16,0.12">Solar panel</span><span class="pin" data-at="0.86,0.32">Battery</span><span class="pin" data-at="0.8,0.88">Live dashboard</span></div>
+      <div class="info"><h3>Solar energy manager</h3><p>Shows how much power your solar panels are making and how healthy the battery is, live on a screen.</p><p class="for">An IoT system that also tracks environment data in real time.</p></div>
+    </article>
+    <article class="card">
+      <div class="view" aria-hidden="true"><canvas></canvas><svg></svg><span class="pin" data-at="0.15,0.36">Emergency button</span><span class="pin" data-at="0.17,0.74">GPS and GSM</span><span class="pin" data-at="0.82,0.9">Alert with location</span></div>
+      <div class="info"><h3>Women’s safety smart glove</h3><p>A glove with an emergency button. One press sounds an alarm and sends an alert with the wearer’s location.</p><p class="for">A wearable with GPS and GSM.</p></div>
+    </article>
+    <article class="card">
+      <div class="view" aria-hidden="true"><canvas></canvas><svg></svg><span class="pin" data-at="0.82,0.1">Camera</span><span class="pin" data-at="0.8,0.5">Pest found</span><span class="pin" data-at="0.16,0.62">Crop</span></div>
+      <div class="info"><h3>Crop pest detector</h3><p>Looks at crops through a camera and warns farmers about pests early, before the harvest is damaged.</p><p class="for">Combines AI image analysis with sensors.</p></div>
+    </article>
+    <article class="card">
+      <div class="view" aria-hidden="true"><canvas></canvas><svg></svg><span class="pin" data-at="0.18,0.1">Used pads go in</span><span class="pin" data-at="0.24,0.9">Machine recycles them</span><span class="pin" data-at="0.82,0.32">Recycled material</span></div>
+      <div class="info"><h3>Sanitary pad recycling machine</h3><p>Turns used sanitary pads into material that can be recycled, so less waste pollutes the community.</p><p class="for">An engineering prototype for community use.</p></div>
+    </article>
+  </div>
+  <p>And many more. <a href="https://github.com/majednaeem">See my GitHub</a></p>
+</section>
+
 <section class="tour bench" id="skills" data-steps="6">
   <div class="stage">
     <canvas id="c-skills" aria-hidden="true"></canvas>
     <div class="labels" aria-hidden="true"><svg></svg><span class="lab" data-part="mcu">Microcontroller</span><span class="lab" data-part="radio">Wi-Fi antenna</span><span class="lab" data-part="motors">Geared motors</span><span class="lab" data-part="sensors">IR sensor array</span><span class="lab" data-part="chassis">Custom PCB</span><span class="lab" data-part="battery">Battery</span><span class="lab" data-part="driver">Motor driver</span></div>
     <div class="copy">
-      <h2>What goes into a robot</h2>
+      <h2>What I can do</h2>
       <ol class="steps">
           <li class="on"><button type="button">Embedded systems</button><div class="more"><div><p>Arduino, ESP32 and Raspberry Pi: intelligent hardware, built from scratch.</p></div></div></li>
           <li><button type="button">IoT development</button><div class="more"><div><p>Sensors, devices and cloud dashboards for connected smart systems.</p></div></div></li>
@@ -86,25 +118,7 @@
   </div>
 </section>
 
-<section class="tour green" id="projects" data-steps="6">
-  <div class="stage">
-    <canvas id="c-projects" aria-hidden="true"></canvas>
-    <div class="copy">
-      <h2>Projects</h2>
-      <ol class="steps">
-          <li class="on"><button type="button">Line follower robot</button><div class="more"><div><p>High-speed autonomous robot using PID control and IR sensor arrays.</p><p class="tag">Hardware, robotics<br>Winner of multiple national and international awards</p></div></div></li>
-          <li><button type="button">Self-driving robot prototype</button><div class="more"><div><p>Small-scale autonomous robot with obstacle avoidance, sensor fusion and custom path-planning algorithms.</p><p class="tag">AI, robotics</p></div></div></li>
-          <li><button type="button">IoT solar energy manager</button><div class="more"><div><p>Monitors solar output, battery health and environment data in real time on a live dashboard.</p><p class="tag">IoT, energy</p></div></div></li>
-          <li><button type="button">Women’s safety smart glove</button><div class="more"><div><p>Wearable with GPS and GSM alerts and an emergency alarm: engineering that directly addresses a real safety need.</p><p class="tag">Social impact, hardware</p></div></div></li>
-          <li><button type="button">Crop pest detection system</button><div class="more"><div><p>AI-assisted image analysis and sensors help farmers identify crop pests early and protect their harvest.</p><p class="tag">AI, agriculture</p></div></div></li>
-          <li><button type="button">Sanitary pad recycling</button><div class="more"><div><p>Engineering prototype to recycle sanitary waste and reduce environmental pollution at community scale.</p><p class="tag">Social impact, green tech</p></div></div></li>
-      </ol>
-      <p class="after">And many more. <a href="https://github.com/majednaeem">See my GitHub</a></p>
-    </div>
-  </div>
-</section>
-
-<section class="tour red" id="volunteering" data-steps="8">
+<section class="tour isle" id="volunteering" data-steps="8">
   <div class="stage">
     <canvas id="c-volunteering" aria-hidden="true"></canvas>
     <div class="copy">
@@ -173,7 +187,7 @@
     <div class="pair"><label for="m-name">Your name<input id="m-name" name="name" autocomplete="name" required></label>
     <label for="m-subject">Subject<input id="m-subject" name="subject" required></label></div>
     <label for="m-body">Message<textarea id="m-body" name="body" rows="5" required></textarea></label>
-    <button class="btn red">Write email</button>
+    <button class="btn main">Write email</button>
     <p class="hint">Opens your email app with the message filled in.</p>
   </form>
 </section>

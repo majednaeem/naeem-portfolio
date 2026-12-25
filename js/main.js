@@ -52,16 +52,16 @@
   let word = '';
   function onSense(s) {
     s.sensors.forEach((v, i) => { lights[7 - i].style.opacity = (0.16 + v * 0.84).toFixed(2); });   // shown as seen from behind the robot
-    const now = s.lost > 0.15 ? 'Line lost, searching' : 'On the line'; if (now !== word) state.textContent = word = now;
+    const now = s.lost > 0.15 ? 'Lost the line, searching' : 'Following the line'; if (now !== word) state.textContent = word = now;
   }
-  const knobs = { kp: 'kp', kd: 'kd', sp: 'speed' };
+  const knobs = { sp: 'speed', kp: 'kp' };
   const read = () => { for (const id in knobs) { sim[knobs[id]] = +$(id).value; $(id + '-v').textContent = $(id).value; } };
   $('tuner').addEventListener('input', read);
   $('tuner').addEventListener('submit', e => e.preventDefault());
   $('tuner').addEventListener('reset', () => setTimeout(() => { read(); sim.reset(); }));
 
   // Name tags that follow the parts of the exploded robot
-  const svg = document.querySelector('.labels svg');
+  const svg = document.querySelector('#skills .labels svg');
   const side = { mcu: [150, -20], radio: [130, 36], motors: [54, 58], sensors: [40, 66], chassis: [84, 34], battery: [-150, -46], driver: [-190, 10] };
   const order = ['mcu', 'radio', 'motors', 'sensors', 'chassis'];
   const labels = [...document.querySelectorAll('.lab')].map(el => {
@@ -82,8 +82,19 @@
     const S = Stages;
     heroStage = new S.Stage($('c-hero'), s => S.hero(s, sim, onSense));
     tours[0].stage = new S.Stage($('c-skills'), s => S.anatomy(s, labels));
-    tours[1].stage = new S.Stage($('c-projects'), S.projects);
-    tours[2].stage = new S.Stage($('c-volunteering'), S.island);
+    const cards = [...document.querySelectorAll('.card')].map(card => ({
+      canvas: card.querySelector('canvas'),
+      labels: [...card.querySelectorAll('.pin')].map(pin => {
+        const [px, py] = pin.dataset.at.split(',').map(Number), svg = card.querySelector('svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'line'); svg.append(line);
+        return (x, y, w, h) => {
+          const pw = pin.offsetWidth, ph = pin.offsetHeight, lx = Math.max(8, Math.min(w - pw - 8, px * w - pw / 2)), ly = py * h;
+          pin.style.transform = `translate(${lx}px,${ly}px)`; pin.style.opacity = 1;
+          line.setAttribute('x1', lx + pw / 2); line.setAttribute('y1', ly + ph / 2); line.setAttribute('x2', x); line.setAttribute('y2', y);
+        };
+      })
+    }));
+    new S.Cards(cards);
+    tours[1].stage = new S.Stage($('c-volunteering'), S.island);
     onScroll();
   });
   onScroll();
