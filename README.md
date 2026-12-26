@@ -22,7 +22,7 @@ awards, and volunteering.
 | Projects | Six projects in plain words, each with a labelled 3D model |
 | Volunteering | Eight community activities on one 3D island |
 | Journey | Experience and education |
-| Awards | Robotics competitions and achievements |
+| Awards | Competitions by year, with photos, plus press coverage |
 | Contact | How to reach me |
 
 ## Tech
@@ -36,6 +36,7 @@ awards, and volunteering.
 |---|---|
 | `index.html` | All the text on the site |
 | `css/style.css` | Colours, type and layout |
+| `assets/awards/` | Award photos, named `<award>-<number>.jpg` |
 | `js/sim.js` | Track, IR sensors and the steering controller |
 | `js/models.js` | The 3D models |
 | `js/stages.js` | The animated scenes |

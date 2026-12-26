@@ -16,6 +16,26 @@
     location.href = 'mailto:majedulnaeem@gmail.com?subject=' + encodeURIComponent(f.subject.value) + '&body=' + encodeURIComponent(f.body.value + '\n\n' + f.name.value);
   });
 
+  // Award photos
+  const viewer = $('viewer'), show = { set: '', count: 1, at: 1 };
+  function photo(i) {
+    show.at = (i - 1 + show.count) % show.count + 1;
+    $('v-img').src = 'assets/awards/' + show.set + '-' + show.at + '.jpg';
+    $('v-img').alt = $('v-title').textContent + ', photo ' + show.at;
+    $('v-count').textContent = show.count > 1 ? show.at + ' of ' + show.count : '';
+  }
+  document.querySelectorAll('.shot').forEach(b => { b.onclick = () => {
+    const name = b.querySelector('b'), result = b.querySelector('strong');
+    show.set = b.dataset.set; show.count = +b.dataset.count;
+    $('v-title').textContent = name ? name.textContent + ': ' + result.textContent : 'World Robot Olympiad 2025, Singapore';
+    viewer.classList.toggle('one', show.count === 1); photo(1); viewer.showModal();
+  }; });
+  $('v-prev').onclick = () => photo(show.at - 1);
+  $('v-next').onclick = () => photo(show.at + 1);
+  $('v-close').onclick = () => viewer.close();
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') photo(show.at - 1); if (e.key === 'ArrowRight') photo(show.at + 1); });
+
   // Scroll tours
   const tours = [...document.querySelectorAll('.tour')].map(el => {
     const n = +el.dataset.steps, items = [...el.querySelectorAll('.steps li')], dots = document.createElement('div');
