@@ -53,13 +53,13 @@
   document.addEventListener('visibilitychange', () => { last = performance.now(); kick(); });
   still.addEventListener('change', () => { stages.forEach(s => { s.dirty = true; }); kick(); });
 
-  function shadowFloor(scene, opacity, y) { const m = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity, color: '#1b2c47' })); m.rotation.x = -PI / 2; m.position.y = y || 0; m.receiveShadow = true; scene.add(m); return m; }
+  function shadowFloor(scene, opacity, y) { const m = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity, color: '#4a3714' })); m.rotation.x = -PI / 2; m.position.y = y || 0; m.receiveShadow = true; scene.add(m); return m; }
   function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 
   /* ---- Hero: the robot really follows the line, on a giant circuit board ---- */
   function hero(stage, sim, onSense) {
-    const { scene } = stage, bg = new T.Color('#e6edf6'); scene.background = bg; scene.fog = new T.Fog(bg, 13, 34);
-    const ground = new T.Mesh(new T.PlaneGeometry(120, 120), M.mat('#e3ebf5', { roughness: 0.75 })); ground.rotation.x = -PI / 2; ground.receiveShadow = true; scene.add(ground);
+    const { scene } = stage, bg = new T.Color('#f3ead6'); scene.background = bg; scene.fog = new T.Fog(bg, 13, 34);
+    const ground = new T.Mesh(new T.PlaneGeometry(120, 120), M.mat('#f1e7d2', { roughness: 0.75 })); ground.rotation.x = -PI / 2; ground.receiveShadow = true; scene.add(ground);
     const put = (geo, m) => { const o = new T.Mesh(geo, m); o.receiveShadow = true; scene.add(o); return o; };
     const rand = rng(77), clear = (x, z) => { let d = 1e9; for (let i = 0; i < sim.path.length; i += 6) d = Math.min(d, Math.hypot(sim.path[i][0] - x, sim.path[i][1] - z)); return d; };
 
@@ -72,7 +72,7 @@
         const p = g.attributes.position, e = p.count - 1; vias.push([(p.getX(0) + p.getX(1)) / 2, (p.getZ(0) + p.getZ(1)) / 2], [(p.getX(e) + p.getX(e - 1)) / 2, (p.getZ(e) + p.getZ(e - 1)) / 2]);
       }
     }
-    put(T.mergeGeometries(traces), M.mat('#c6d5e8', { roughness: 0.6 }));
+    put(T.mergeGeometries(traces), M.mat('#dccdaa', { roughness: 0.6 }));
     const ring = new T.RingGeometry(0.035, 0.085, 18); ring.rotateX(-PI / 2); const im = new T.InstancedMesh(ring, M.gold(), vias.length), o = new T.Object3D();
     vias.forEach((v, i) => { o.position.set(v[0], 0.014, v[1]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.receiveShadow = true; scene.add(im);
     put(M.ribbon(sim.path, LineFollower.LINE_HALF * 2, 0.02, true), M.mat('#12161d', { roughness: 0.8 }));
@@ -83,10 +83,10 @@
     spots(1.25, 4, i => M.chip(1.7, 1.7, 0.22, 14, ['ESP32', 'STM32', 'ATMEGA', 'L298N', 'NE555'][i]));
     spots(0.75, 9, i => M.chip(0.72, 1.1, 0.16, 7, ['TB6612', 'LM358', '74HC595'][i % 3]));
     spots(0.5, 9, () => { const g = new T.Group(); M.add(g, M.cyl(0.36, 0.08), M.plastic(), 0, 0.04, 0); M.add(g, M.cyl(0.32, 0.72, 36), M.mat('#1c3f5e', { roughness: 0.32 }), 0, 0.44, 0); M.add(g, M.cyl(0.3, 0.02, 36), M.steel(), 0, 0.805, 0); M.add(g, M.box(0.12, 0.6, 0.02, 0), M.mat('#cfd8dc'), 0, 0.45, 0.316); return g; });
-    spots(0.42, 18, i => { const g = new T.Group(); M.add(g, M.box(0.36, 0.12, 0.26, 0.015), i % 3 ? M.mat('#b98a55') : M.plastic(), 0, 0.075, 0); for (const s of [-1, 1]) M.add(g, M.box(0.12, 0.13, 0.27, 0.015), M.steel(), s * 0.2, 0.075, 0); const t = M.flat(M.text((i % 3 ? 'C' : 'R') + (i + 1), 0.4, 0.17, '#5b6f8c')); t.position.set(0, 0.012, 0.3); g.add(t); return g; });
+    spots(0.42, 18, i => { const g = new T.Group(); M.add(g, M.box(0.36, 0.12, 0.26, 0.015), i % 3 ? M.mat('#b98a55') : M.plastic(), 0, 0.075, 0); for (const s of [-1, 1]) M.add(g, M.box(0.12, 0.13, 0.27, 0.015), M.steel(), s * 0.2, 0.075, 0); const t = M.flat(M.text((i % 3 ? 'C' : 'R') + (i + 1), 0.4, 0.17, '#7c6a45')); t.position.set(0, 0.012, 0.3); g.add(t); return g; });
     spots(0.5, 6, () => { const g = new T.Group(); M.add(g, M.box(0.5, 0.2, 0.22, 0.09), M.steel(), 0, 0.12, 0); return g; });
     const blink = []; spots(0.4, 12, i => { const g = new T.Group(), c = i % 2 ? '#3f82ff' : '#ffb14a'; M.add(g, M.box(0.3, 0.08, 0.2, 0.01), M.mat('#f4f6f2'), 0, 0.05, 0); const l = M.add(g, M.box(0.16, 0.07, 0.14, 0.03), M.glow(c, 2), 0, 0.1, 0); blink.push(l.material); return g; });
-    for (const [s, x, z, w] of [['LINE FOLLOWER TRACK', 3.8, -3.2, 4.2], ['MADE IN SYLHET', -5.6, 4.6, 3.2]]) { const t = M.flat(M.text(s, w, w * 0.13, '#5b6f8c')); t.position.set(x, 0.024, z); scene.add(t); }
+    for (const [s, x, z, w] of [['LINE FOLLOWER TRACK', 3.8, -3.2, 4.2], ['MADE IN SYLHET', -5.6, 4.6, 3.2]]) { const t = M.flat(M.text(s, w, w * 0.13, '#7c6a45')); t.position.set(x, 0.024, z); scene.add(t); }
 
     const bot = M.robot(); scene.add(bot); const u = bot.userData, look = new T.Vector3(sim.x, 0.3, sim.z), want = new T.Vector3(); let az = 0.6, px = 0, first = true;
     addEventListener('pointermove', e => { px = e.clientX / innerWidth - 0.5; }, { passive: true });
@@ -169,11 +169,11 @@
   /* ---- Volunteering: eight places on one round island ---- */
   function island(stage) {
     const { scene } = stage; stage.light(-6, 12, 9, 8); shadowFloor(scene, 0.25, -0.62); const isle = M.group(scene), R = 3.7;
-    M.add(isle, M.cyl(5.1, 0.34, 96), M.mat('#cfe3d3', { roughness: 0.9 }), 0, -0.17, 0); M.add(isle, M.cyl(5.1, 0.28, 96, 4.8), M.mat('#a9b8cc', { roughness: 1 }), 0, -0.48, 0);
-    const path = new T.RingGeometry(1.75, 2.15, 80); M.add(isle, path, M.mat('#ffffff', { roughness: 0.95 }), 0, 0.012, 0, -PI / 2).castShadow = false;
+    M.add(isle, M.cyl(5.1, 0.34, 96), M.mat('#d3dfb8', { roughness: 0.9 }), 0, -0.17, 0); M.add(isle, M.cyl(5.1, 0.28, 96, 4.8), M.mat('#b99b6d', { roughness: 1 }), 0, -0.48, 0);
+    const path = new T.RingGeometry(1.75, 2.15, 80); M.add(isle, path, M.mat('#fbf3df', { roughness: 0.95 }), 0, 0.012, 0, -PI / 2).castShadow = false;
     const ticks = M.community.map((make, i) => {
       const a = i / 8 * PI * 2, g = M.group(isle, Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a;
-      M.add(g, M.cyl(1.22, 0.03, 48), M.mat('#e6f1e8', { roughness: 0.9 }), 0, 0.012, 0).castShadow = false;
+      M.add(g, M.cyl(1.22, 0.03, 48), M.mat('#e9edcf', { roughness: 0.9 }), 0, 0.012, 0).castShadow = false;
       const tick = make(g); const b = (i + 0.5) / 8 * PI * 2, tr = M.tree(0.62 + (i % 3) * 0.14); tr.position.set(Math.sin(b) * 4.55, 0, Math.cos(b) * 4.55); isle.add(tr);
       return tick;
     });

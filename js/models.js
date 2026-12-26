@@ -212,7 +212,7 @@
 
   function solar() {
     const g = new T.Group();
-    add(g, box(3, 0.1, 2.6, 0.03), mat('#d5dfec'), 0, 0.05, 0);
+    add(g, box(3, 0.1, 2.6, 0.03), mat('#e2d3b0'), 0, 0.05, 0);
     add(g, cyl(0.07, 1.25, 16), steel(), -0.35, 0.7, -0.2); add(g, cyl(0.3, 0.08), mat(C.grey), -0.35, 0.14, -0.2);
     const head = group(g, -0.35, 1.38, -0.2), panel = group(head, 0, 0, 0);
     add(panel, box(1.95, 0.07, 1.25, 0.02), steel());
@@ -272,7 +272,7 @@
       c.fillStyle = '#e23b32'; c.beginPath(); c.arc(W / 2, H * 0.47, W * 0.11, PI, 0); c.lineTo(W / 2, H * 0.6); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(W / 2, H * 0.465, W * 0.04, 0, PI * 2); c.fill();
       c.fillStyle = '#101c2e'; c.font = '700 ' + H * 0.062 + 'px Saira, sans-serif'; c.fillText('Location sent', W / 2, H * 0.87);
     }, { roughness: 0.4 });
-    face.position.z = 0.047; phone.add(face); add(g, box(0.9, 0.12, 0.4, 0.03), mat('#c3d0e2'), 1.05, 0.08, 0.3); add(g, cyl(0.5, 0.1, 40), mat('#c3d0e2'), -0.45, 0.05, 0.35);
+    face.position.z = 0.047; phone.add(face); add(g, box(0.9, 0.12, 0.4, 0.03), mat('#d8c7a0'), 1.05, 0.08, 0.3); add(g, cyl(0.5, 0.1, 40), mat('#d8c7a0'), -0.45, 0.05, 0.35);
     const waves = [0, 1, 2].map(() => { const r = add(g, new T.TorusGeometry(0.1, 0.018, 8, 24, PI * 0.6), new T.MeshBasicMaterial({ color: C.sos, transparent: true }), 0, 0, 0); r.castShadow = false; return r; });
     g.userData.tick = t => {
       const k = (t * 0.6) % 1;
@@ -328,7 +328,7 @@
 
   function recycler() {
     const g = new T.Group(), body = mat('#e9edeb', { roughness: 0.4 }), green = mat(C.blue, { roughness: 0.45 });
-    add(g, box(3.1, 0.08, 1.9, 0.03), mat('#aebdd1'), 0, 0.04, 0);
+    add(g, box(3.1, 0.08, 1.9, 0.03), mat('#cdb98e'), 0, 0.04, 0);
     add(g, box(1.15, 1, 1.05, 0.05), body, -0.75, 0.6, 0); add(g, box(1.17, 0.2, 1.07, 0.04), green, -0.75, 0.3, 0);
     const hop = add(g, new T.CylinderGeometry(0.78, 0.4, 0.55, 4, 1, true), mat(C.blue, { side: T.DoubleSide }), -0.75, 1.36, 0, 0, PI / 4); hop.castShadow = true;
     const win = add(g, cyl(0.3, 0.04, 36), mat('#1a2226', { roughness: 0.15 }), -0.75, 0.68, 0.52, PI / 2);
