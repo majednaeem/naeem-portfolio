@@ -26,7 +26,7 @@
     resize() {
       if (!this.renderer) return;
       const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (!w || !h) return;
-      this.w = w; this.h = h; this.wide = w > 860;
+      this.w = w; this.h = h; this.wide = w > 860 || (w > h && h <= 500); this.tall = !this.wide && h >= 780;
       this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); this.renderer.setSize(w, h, false);
       this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     }
@@ -103,27 +103,6 @@
     };
   }
 
-  /* ---- Electronics: the same robot, taken apart ---- */
-  function anatomy(stage, labels) {
-    const { scene } = stage, bot = M.robot(), u = bot.userData, v = new T.Vector3(), target = new T.Vector3(); scene.add(bot); shadowFloor(scene, 0.22); stage.light(-3, 11, 5, 6);
-    const anchor = { mcu: ['mcu', 0.2, 0.08, 0.05], radio: ['mcu', 0.1, 0.03, 0.4], motors: ['motors', 1.3, 0.1, 0], sensors: ['sensors', 0.62, 0.05, 0.05], chassis: ['chassis', 0.5, 0.03, 0.2], battery: ['battery', -0.2, 0.1, 0], driver: ['driver', -0.22, 0.05, 0] };
-    const az = [0.75, 0.35, 1.15, 0.5, 0.95, 0.7]; let k = 0, a = az[0];
-    u.sense([0, 0, 0.4, 1, 1, 0.4, 0, 0]);
-    return (t, dt) => {
-      const p = stage.progress * 6, i = clamp(Math.floor(p), 0, 5), goal = smooth(p / 0.7) * (1 - smooth((p - 4.9) / 0.7)), ease = dt ? 1 - Math.exp(-dt * 6) : 1;
-      k += (goal - k) * ease; a += (az[i] + (dt ? Math.sin(t * 0.4) * 0.08 : 0) - a) * ease * 0.6; u.explode(k);
-      u.spin.forEach(w => { w.rotation.x += dt * (i === 2 ? 6 : 0.8); });
-      if (dt) u.sense([0, 1, 2, 3, 4, 5, 6, 7].map(n => Math.max(0, 1 - Math.abs(n - 3.5 - Math.sin(t * 1.6) * 2.6) / 1.3)));
-      bot.position.y = 0.42 * k; target.set(0, 0.45 + 0.75 * k, 0.15 + 0.2 * k);
-      stage.aim(target, 1.25 + 0.62 * k, a, 0.42, stage.wide ? [0.69, 0.54, 0.52, 0.8] : [0.5, 0.31, 0.92, 0.46]);
-      stage.camera.updateMatrixWorld(); scene.updateMatrixWorld();
-      for (const l of labels) {
-        const [part, x, y, z] = anchor[l.part]; v.set(x, y, z); if (part === 'motors') v.x = 0.72 + 0.55 * k; u.parts[part].localToWorld(v); v.project(stage.camera);
-        l.place((v.x + 1) / 2 * stage.w, (1 - v.y) / 2 * stage.h, k, i);
-      }
-    };
-  }
-
   /* ---- Projects: one renderer paints every project card that is on screen ---- */
   class Cards extends Stage {
     constructor(cards) {
@@ -182,9 +161,9 @@
       const p = clamp(stage.progress * 8 - 0.5, 0, 7), i = Math.round(p), f = p - i, goal = -(i + Math.sign(f) * Math.pow(Math.abs(f) * 2, 3) / 2) / 8 * PI * 2;
       a += (goal - a) * (dt ? 1 - Math.exp(-dt * 7) : 1); isle.rotation.y = a; flag.rotation.y = -a - 0.25; flag.userData.tick(t);
       ticks.forEach(k => k && k(t));
-      stage.aim(target, 2.75, -0.1, 0.36, stage.wide ? [0.71, 0.62, 0.56, 0.8] : [0.5, 0.33, 0.98, 0.48]);
+      stage.aim(target, 2.75, -0.1, 0.36, stage.wide ? [0.71, 0.62, 0.56, 0.8] : stage.tall ? [0.5, 0.38, 0.98, 0.54] : [0.5, 0.33, 0.98, 0.48]);
     };
   }
 
-  window.Stages = { Stage, stages, kick, hero, anatomy, Cards, island, clamp };
+  window.Stages = { Stage, stages, kick, hero, Cards, island, clamp };
 })();

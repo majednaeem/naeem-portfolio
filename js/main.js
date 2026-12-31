@@ -96,20 +96,16 @@
   $('tuner').addEventListener('submit', e => e.preventDefault());
   $('tuner').addEventListener('reset', () => setTimeout(() => { read(); sim.reset(); }));
 
-  // Name tags that follow the parts of the exploded robot
+  // Name tags that point at parts of the current skill's scene
   const svg = document.querySelector('#skills .labels svg');
-  const side = { mcu: [150, -20], radio: [130, 36], motors: [54, 58], sensors: [40, 66], chassis: [84, 34], battery: [-150, -46], driver: [-190, 10] };
-  const order = ['mcu', 'radio', 'motors', 'sensors', 'chassis'];
   const labels = [...document.querySelectorAll('.lab')].map(el => {
-    const part = el.dataset.part, line = document.createElementNS('http://www.w3.org/2000/svg', 'line'); svg.append(line);
-    let w = 0;
-    return { part, place(x, y, k, step) {
-      const hot = order[step] === part, show = Math.max(0, k * 1.6 - 0.6), W = svg.clientWidth; el.classList.toggle('hot', hot); w = w || el.offsetWidth;
-      const small = W <= 860, dx = side[part][0] * (small ? 0.4 : 1), dy = side[part][1] * (small ? 0.7 : 1);
-      const lx = Math.max(6, Math.min(W - (el.offsetWidth || w) - 6, x + dx)), ly = y + dy;
-      el.style.opacity = show; el.style.transform = `translate(${lx}px,${ly - 14}px)`;
-      line.setAttribute('x1', x); line.setAttribute('y1', y); line.setAttribute('x2', dx > 0 ? lx : lx + (el.offsetWidth || w)); line.setAttribute('y2', ly);
-      line.style.opacity = small && !hot ? 0 : show;
+    const nums = key => el.dataset[key].split(',').map(Number), [ox, oy] = nums('off'), line = document.createElementNS('http://www.w3.org/2000/svg', 'line'); svg.append(line);
+    return { skill: +el.dataset.skill, at: nums('at'), follow: 'follow' in el.dataset, place(x, y, show) {
+      el.style.opacity = line.style.opacity = show; if (!show) return;
+      const W = svg.clientWidth, H = svg.clientHeight, w = el.offsetWidth, k = W <= 860 ? 0.45 : Math.min(1, W / 1500);
+      const lx = Math.max(8, Math.min(W - w - 8, x + ox * k - w / 2)), ly = Math.max(84, Math.min(H - 24, y + oy * k));
+      el.style.transform = `translate(${lx}px,${ly - 14}px)`;
+      line.setAttribute('x1', x); line.setAttribute('y1', y); line.setAttribute('x2', lx + w / 2); line.setAttribute('y2', ly);
     } };
   });
 
@@ -117,7 +113,7 @@
   fonts.catch(() => {}).then(() => {
     const S = Stages;
     heroStage = new S.Stage($('c-hero'), s => S.hero(s, sim, onSense));
-    tours[0].stage = new S.Stage($('c-skills'), s => S.anatomy(s, labels));
+    tours[0].stage = new S.Stage($('c-skills'), s => S.skills(s, labels));
     const cards = [...document.querySelectorAll('.card')].map(card => ({
       canvas: card.querySelector('canvas'),
       labels: [...card.querySelectorAll('.pin')].map(pin => {
