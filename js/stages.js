@@ -1,4 +1,5 @@
-/* The four animated scenes. They only draw while on screen. */
+/* The drawing engine, plus the project cards and the volunteering island.
+   Scenes only draw while on screen. The hero is in arm.js, the skills in skills.js. */
 (function () {
   const T = THREE, M = Models, PI = Math.PI;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,54 +55,7 @@
   still.addEventListener('change', () => { stages.forEach(s => { s.dirty = true; }); kick(); });
 
   function shadowFloor(scene, opacity, y) { const m = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity, color: '#4a3714' })); m.rotation.x = -PI / 2; m.position.y = y || 0; m.receiveShadow = true; scene.add(m); return m; }
-  function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 
-  /* ---- Hero: the robot really follows the line, on a giant circuit board ---- */
-  function hero(stage, sim, onSense) {
-    const { scene } = stage, bg = new T.Color('#f3ead6'); scene.background = bg; scene.fog = new T.Fog(bg, 13, 34);
-    const ground = new T.Mesh(new T.PlaneGeometry(120, 120), M.mat('#f1e7d2', { roughness: 0.75 })); ground.rotation.x = -PI / 2; ground.receiveShadow = true; scene.add(ground);
-    const put = (geo, m) => { const o = new T.Mesh(geo, m); o.receiveShadow = true; scene.add(o); return o; };
-    const rand = rng(77), clear = (x, z) => { let d = 1e9; for (let i = 0; i < sim.path.length; i += 6) d = Math.min(d, Math.hypot(sim.path[i][0] - x, sim.path[i][1] - z)); return d; };
-
-    const traces = [], vias = [];
-    for (let b = 0; b < 40; b++) {
-      let x = (rand() - 0.5) * 40, z = (rand() - 0.5) * 36, dir = Math.floor(rand() * 4) * 2; const pts = [[x, z]], count = 2 + Math.floor(rand() * 5);
-      for (let k = 0; k < 4; k++) { const len = 1.5 + rand() * 4.5, a = dir * PI / 4; x += Math.cos(a) * len; z += Math.sin(a) * len; pts.push([x, z]); dir += rand() < 0.5 ? 1 : -1; }
-      for (let i = 0; i < count; i++) {
-        const g = M.ribbon(pts, 0.07, 0.008, false, i * 0.17); traces.push(g);
-        const p = g.attributes.position, e = p.count - 1; vias.push([(p.getX(0) + p.getX(1)) / 2, (p.getZ(0) + p.getZ(1)) / 2], [(p.getX(e) + p.getX(e - 1)) / 2, (p.getZ(e) + p.getZ(e - 1)) / 2]);
-      }
-    }
-    put(T.mergeGeometries(traces), M.mat('#dccdaa', { roughness: 0.6 }));
-    const ring = new T.RingGeometry(0.035, 0.085, 18); ring.rotateX(-PI / 2); const im = new T.InstancedMesh(ring, M.gold(), vias.length), o = new T.Object3D();
-    vias.forEach((v, i) => { o.position.set(v[0], 0.014, v[1]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.receiveShadow = true; scene.add(im);
-    put(M.ribbon(sim.path, LineFollower.LINE_HALF * 2, 0.02, true), M.mat('#12161d', { roughness: 0.8 }));
-
-    const placed = [], spots = (r, n, make) => { for (let i = 0, tries = 0; i < n && tries < 900; tries++) {
-      const x = (rand() - 0.5) * 34, z = (rand() - 0.5) * 30; if (clear(x, z) < r + 0.95 || placed.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + r + 0.15)) continue;
-      placed.push([x, z, r]); const g = make(i); g.position.set(x, 0, z); g.rotation.y = Math.floor(rand() * 4) * PI / 2; scene.add(g); i++; } };
-    spots(1.25, 4, i => M.chip(1.7, 1.7, 0.22, 14, ['ESP32', 'STM32', 'ATMEGA', 'L298N', 'NE555'][i]));
-    spots(0.75, 9, i => M.chip(0.72, 1.1, 0.16, 7, ['TB6612', 'LM358', '74HC595'][i % 3]));
-    spots(0.5, 9, () => { const g = new T.Group(); M.add(g, M.cyl(0.36, 0.08), M.plastic(), 0, 0.04, 0); M.add(g, M.cyl(0.32, 0.72, 36), M.mat('#1c3f5e', { roughness: 0.32 }), 0, 0.44, 0); M.add(g, M.cyl(0.3, 0.02, 36), M.steel(), 0, 0.805, 0); M.add(g, M.box(0.12, 0.6, 0.02, 0), M.mat('#cfd8dc'), 0, 0.45, 0.316); return g; });
-    spots(0.42, 18, i => { const g = new T.Group(); M.add(g, M.box(0.36, 0.12, 0.26, 0.015), i % 3 ? M.mat('#b98a55') : M.plastic(), 0, 0.075, 0); for (const s of [-1, 1]) M.add(g, M.box(0.12, 0.13, 0.27, 0.015), M.steel(), s * 0.2, 0.075, 0); const t = M.flat(M.text((i % 3 ? 'C' : 'R') + (i + 1), 0.4, 0.17, '#7c6a45')); t.position.set(0, 0.012, 0.3); g.add(t); return g; });
-    spots(0.5, 6, () => { const g = new T.Group(); M.add(g, M.box(0.5, 0.2, 0.22, 0.09), M.steel(), 0, 0.12, 0); return g; });
-    const blink = []; spots(0.4, 12, i => { const g = new T.Group(), c = i % 2 ? '#3f82ff' : '#ffb14a'; M.add(g, M.box(0.3, 0.08, 0.2, 0.01), M.mat('#f4f6f2'), 0, 0.05, 0); const l = M.add(g, M.box(0.16, 0.07, 0.14, 0.03), M.glow(c, 2), 0, 0.1, 0); blink.push(l.material); return g; });
-    for (const [s, x, z, w] of [['LINE FOLLOWER TRACK', 3.8, -3.2, 4.2], ['MADE IN SYLHET', -5.6, 4.6, 3.2]]) { const t = M.flat(M.text(s, w, w * 0.13, '#7c6a45')); t.position.set(x, 0.024, z); scene.add(t); }
-
-    const bot = M.robot(); scene.add(bot); const u = bot.userData, look = new T.Vector3(sim.x, 0.3, sim.z), want = new T.Vector3(); let az = 0.6, px = 0, first = true;
-    addEventListener('pointermove', e => { px = e.clientX / innerWidth - 0.5; }, { passive: true });
-    if (still.matches) sim.reset(60);
-    return (t, dt) => {
-      if (dt) sim.step(dt);
-      bot.position.set(sim.x, 0, sim.z); bot.rotation.y = sim.heading;
-      u.spin.forEach((w, i) => { w.rotation.x += (sim.v + (i ? 1 : -1) * sim.omega * 0.7) * dt / 0.3; }); u.sense(sim.sensors); onSense(sim);
-      blink.forEach((m, i) => { m.emissiveIntensity = 0.5 + 2 * Math.max(0, Math.sin(t * 2.4 + i * 1.9)); });
-      want.set(sim.x + Math.sin(sim.heading) * 0.35, 0.3, sim.z + Math.cos(sim.heading) * 0.35); if (first) { look.copy(want); first = false; } look.lerp(want, 1 - Math.exp(-dt * 4));
-      az += ((0.62 + Math.sin(t * 0.12) * 0.5 + px * 0.5) - az) * (1 - Math.exp(-dt * 2));
-      stage.sun.target.position.copy(look); stage.light(look.x - 6, 11, look.z + 3, 9);
-      const out = stage.progress; stage.aim(look, 1.5 + out * 1.6, az, 0.55 + out * 0.35, stage.wide ? [0.69, 0.47, 0.42, 0.62] : [0.5, 0.59, 0.86, 0.38]);
-    };
-  }
 
   /* ---- Projects: one renderer paints every project card that is on screen ---- */
   class Cards extends Stage {
@@ -165,5 +119,5 @@
     };
   }
 
-  window.Stages = { Stage, stages, kick, hero, Cards, island, clamp };
+  window.Stages = { Stage, stages, kick, Cards, island, clamp };
 })();

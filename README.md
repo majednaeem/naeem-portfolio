@@ -16,9 +16,9 @@ awards, and volunteering.
 
 | Section | What's there |
 |---|---|
-| Home | A 3D line follower that really follows the line, with live speed and steering controls |
+| Home | A 3D robot arm that builds circuit boards on a conveyor belt, with sliders to control it yourself |
 | About | Who I am, with key numbers |
-| Skills | The robot taken apart, one skill per part |
+| Skills | One small 3D animation for each skill |
 | Projects | Six projects in plain words, each with a labelled 3D model |
 | Volunteering | Eight community activities on one 3D island |
 | Journey | Experience and education |
@@ -37,9 +37,10 @@ awards, and volunteering.
 | `index.html` | All the text on the site |
 | `css/style.css` | Colours, type and layout |
 | `assets/awards/` | Award photos, named `<award>-<number>.jpg` |
-| `js/sim.js` | Track, IR sensors and the steering controller |
+| `js/arm.js` | The robot arm on the home screen |
+| `js/skills.js` | The six skill animations |
 | `js/models.js` | The 3D models |
-| `js/stages.js` | The animated scenes |
+| `js/stages.js` | The drawing engine, project cards and volunteering island |
 | `js/main.js` | Menu, scrolling, robot controls, email form |
 
 ## Run locally

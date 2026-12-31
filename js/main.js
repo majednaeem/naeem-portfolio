@@ -1,4 +1,4 @@
-/* Page behaviour: menu, scroll tours, robot tuner, email form. */
+/* Page behaviour: menu, scroll tours, robot arm panel, email form. */
 (function () {
   const $ = id => document.getElementById(id), root = document.documentElement;
 
@@ -84,17 +84,19 @@
   function has3D() { try { return !!(window.THREE && window.Stages && document.createElement('canvas').getContext('webgl2')); } catch (e) { return false; } }
   if (!has3D()) { root.classList.add('no3d'); onScroll(); return; }
 
-  const sim = LineFollower.create(), lights = [...$('ir').children], state = $('state');
-  let word = '';
-  function onSense(s) {
-    s.sensors.forEach((v, i) => { lights[7 - i].style.opacity = (0.16 + v * 0.84).toFixed(2); });   // shown as seen from behind the robot
-    const now = s.lost > 0.15 ? 'Lost the line, searching' : 'Following the line'; if (now !== word) state.textContent = word = now;
+  // Robot arm panel: the sliders follow the arm until the visitor takes over
+  const arm = RobotArm.create(), done = [...$('done').children], state = $('state'), auto = $('auto'), knobs = ['turn', 'reach', 'height'];
+  const unit = { turn: v => Math.round(v) + '°', reach: v => Math.round(v * 20) + ' cm', height: v => Math.round(v * 20) + ' cm' }, write = (el, v) => { if (el.textContent !== v) el.textContent = v; };
+  function onArm(a) {
+    write(state, a.word()); done.forEach((d, i) => { d.style.opacity = i < a.placed ? 1 : 0.16; });
+    const at = { turn: a.tip.a * 180 / Math.PI, reach: a.tip.r, height: a.tip.y };
+    knobs.forEach(id => { if (!a.manual) $(id).value = at[id]; write($(id + '-v'), unit[id](a.manual ? +$(id).value : at[id])); });
   }
-  const knobs = { sp: 'speed', kp: 'kp' };
-  const read = () => { for (const id in knobs) { sim[knobs[id]] = +$(id).value; $(id + '-v').textContent = $(id).value; } };
-  $('tuner').addEventListener('input', read);
+  const refresh = () => { if (heroStage) { heroStage.dirty = true; Stages.kick(); } };
+  function take() { arm.take(Object.fromEntries(knobs.map(id => [id, +$(id).value]))); auto.hidden = false; refresh(); }
+  knobs.forEach(id => { $(id).addEventListener('pointerdown', take); $(id).addEventListener('input', take); });
+  auto.onclick = () => { arm.resume(); auto.hidden = true; $('turn').focus({ preventScroll: true }); refresh(); };
   $('tuner').addEventListener('submit', e => e.preventDefault());
-  $('tuner').addEventListener('reset', () => setTimeout(() => { read(); sim.reset(); }));
 
   // Name tags that point at parts of the current skill's scene
   const svg = document.querySelector('#skills .labels svg');
@@ -112,7 +114,7 @@
   const fonts = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('700 40px Saira'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
   fonts.catch(() => {}).then(() => {
     const S = Stages;
-    heroStage = new S.Stage($('c-hero'), s => S.hero(s, sim, onSense));
+    heroStage = new S.Stage($('c-hero'), s => S.hero(s, arm, onArm));
     tours[0].stage = new S.Stage($('c-skills'), s => S.skills(s, labels));
     const cards = [...document.querySelectorAll('.card')].map(card => ({
       canvas: card.querySelector('canvas'),
