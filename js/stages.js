@@ -1,4 +1,4 @@
-/* The drawing engine, plus the project cards and the volunteering island.
+/* The drawing engine, plus the project and volunteering cards.
    Scenes only draw while on screen. The skills are in skills.js. */
 (function () {
   const T = THREE, M = Models, PI = Math.PI;
@@ -57,10 +57,10 @@
   function shadowFloor(scene, opacity, y) { const m = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity, color: '#4a3714' })); m.rotation.x = -PI / 2; m.position.y = y || 0; m.receiveShadow = true; scene.add(m); return m; }
 
 
-  /* ---- Projects: one renderer paints every project card that is on screen ---- */
+  /* ---- Cards: one renderer paints every card of a section that is on screen ---- */
   class Cards extends Stage {
-    constructor(cards) {
-      super(document.createElement('canvas'), null);
+    constructor(cards, models, views) {
+      super(document.createElement('canvas'), null); this.views = views;
       this.cards = cards.map((c, i) => ({ canvas: c.canvas, pen: c.canvas.getContext('2d'), labels: c.labels, i, on: false }));
       const seen = new IntersectionObserver(es => {
         es.forEach(e => { this.cards.find(c => c.canvas === e.target).on = e.isIntersecting; });
@@ -70,7 +70,7 @@
       this.cards.forEach(c => { seen.observe(c.canvas); sized.observe(c.canvas); });
       this.build = () => {
         this.light(-3.5, 9, 6, 4.5); shadowFloor(this.scene, 0.2); this.point = new T.Vector3();
-        this.models = M.projects.map(make => { const g = make(); g.visible = false; this.scene.add(g); return g; });
+        this.models = models.map(make => { const g = make(); g.visible = false; this.scene.add(g); return g; });
         return () => {};
       };
     }
@@ -80,7 +80,7 @@
       for (const c of this.cards) if (c.on) {
         const w = c.canvas.clientWidth, h = c.canvas.clientHeight; if (!w || !h) continue;
         if (w !== this.w || h !== this.h) { this.w = w; this.h = h; r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); r.setSize(w, h, false); this.camera.aspect = w / h; }
-        const view = VIEWS[c.i]; this.models.forEach((m, i) => { m.visible = i === c.i; }); const m = this.models[c.i];
+        const view = this.views[c.i]; this.models.forEach((m, i) => { m.visible = i === c.i; }); const m = this.models[c.i];
         this.aim(new T.Vector3(...view.at), view.size, view.turn + Math.sin(t * 0.45 + c.i) * 0.13, 0.34, [0.5, 0.52, 0.94, 0.9]);
         this.camera.updateMatrixWorld(); m.userData.tick(t, this.camera); r.render(this.scene, this.camera);
         if (c.canvas.width !== r.domElement.width || c.canvas.height !== r.domElement.height) { c.canvas.width = r.domElement.width; c.canvas.height = r.domElement.height; }
@@ -99,25 +99,12 @@
     { at: [0, 1.0, 0], size: 1.62, turn: 0.3, points: [[-0.75, 2.05, 0], [-0.75, 0.68, 0.56], [0.75, 0.68, 0.1]] }
   ];
 
-  /* ---- Volunteering: eight places on one round island ---- */
-  function island(stage) {
-    const { scene } = stage; stage.light(-6, 12, 9, 8); shadowFloor(scene, 0.25, -0.62); const isle = M.group(scene), R = 3.7;
-    M.add(isle, M.cyl(5.1, 0.34, 96), M.mat('#d3dfb8', { roughness: 0.9 }), 0, -0.17, 0); M.add(isle, M.cyl(5.1, 0.28, 96, 4.8), M.mat('#b99b6d', { roughness: 1 }), 0, -0.48, 0);
-    const path = new T.RingGeometry(1.75, 2.15, 80); M.add(isle, path, M.mat('#fbf3df', { roughness: 0.95 }), 0, 0.012, 0, -PI / 2).castShadow = false;
-    const ticks = M.community.map((make, i) => {
-      const a = i / 8 * PI * 2, g = M.group(isle, Math.sin(a) * R, 0, Math.cos(a) * R); g.rotation.y = a;
-      M.add(g, M.cyl(1.22, 0.03, 48), M.mat('#e9edcf', { roughness: 0.9 }), 0, 0.012, 0).castShadow = false;
-      const tick = make(g); const b = (i + 0.5) / 8 * PI * 2, tr = M.tree(0.62 + (i % 3) * 0.14); tr.position.set(Math.sin(b) * 4.55, 0, Math.cos(b) * 4.55); isle.add(tr);
-      return tick;
-    });
-    const flag = M.flag(); isle.add(flag); let a = 0; const target = new T.Vector3(0, 0.75, 2.5);
-    return (t, dt) => {
-      const p = clamp(stage.progress * 8 - 0.5, 0, 7), i = Math.round(p), f = p - i, goal = -(i + Math.sign(f) * Math.pow(Math.abs(f) * 2, 3) / 2) / 8 * PI * 2;
-      a += (goal - a) * (dt ? 1 - Math.exp(-dt * 7) : 1); isle.rotation.y = a; flag.rotation.y = -a - 0.25; flag.userData.tick(t);
-      ticks.forEach(k => k && k(t));
-      stage.aim(target, 2.75, -0.1, 0.36, stage.wide ? [0.71, 0.62, 0.56, 0.8] : stage.tall ? [0.5, 0.38, 0.98, 0.54] : [0.5, 0.33, 0.98, 0.48]);
-    };
-  }
+  const DEEDS = [
+    { at: [0, 0.42, 0.05], size: 1.2, turn: 0.35 },
+    { at: [0, 0.46, 0], size: 1.27, turn: 0.12 },
+    { at: [0.05, 0.56, 0], size: 1.32, turn: 0.3 },
+    { at: [0.05, 0.6, 0], size: 1.27, turn: 0.2 }
+  ];
 
-  window.Stages = { Stage, stages, kick, Cards, island, clamp };
+  window.Stages = { Stage, stages, kick, Cards, VIEWS, DEEDS, clamp };
 })();

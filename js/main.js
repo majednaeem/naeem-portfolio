@@ -101,8 +101,8 @@
         };
       })
     }));
-    new S.Cards(cards);
-    tours[1].stage = new S.Stage($('c-volunteering'), S.island);
+    new S.Cards(cards, Models.projects, S.VIEWS);
+    new S.Cards([...document.querySelectorAll('.deed canvas')].map(canvas => ({ canvas, labels: [] })), Models.community, S.DEEDS);
     onScroll();
   });
   onScroll();

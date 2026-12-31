@@ -19,7 +19,7 @@ awards, and volunteering.
 | Home | Name, portrait, key numbers and skills |
 | Skills | One small 3D animation for each skill |
 | Projects | Six projects in plain words, each with a labelled 3D model |
-| Volunteering | Eight community activities on one 3D island |
+| Volunteering | Four kinds of community work, each with a small 3D scene |
 | Journey | Experience and education |
 | Awards | Competitions by year, with photos, plus press coverage |
 | Contact | How to reach me |
@@ -38,7 +38,7 @@ awards, and volunteering.
 | `assets/awards/` | Award photos, named `<award>-<number>.jpg` |
 | `js/skills.js` | The six skill animations |
 | `js/models.js` | The 3D models |
-| `js/stages.js` | The drawing engine, project cards and volunteering island |
+| `js/stages.js` | The drawing engine, project and volunteering cards |
 | `js/main.js` | Menu, scrolling, email form |
 
 ## Run locally
