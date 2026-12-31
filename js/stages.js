@@ -1,5 +1,5 @@
 /* The drawing engine, plus the project cards and the volunteering island.
-   Scenes only draw while on screen. The hero is in arm.js, the skills in skills.js. */
+   Scenes only draw while on screen. The skills are in skills.js. */
 (function () {
   const T = THREE, M = Models, PI = Math.PI;
   const still = matchMedia('(prefers-reduced-motion: reduce)');

@@ -1,4 +1,4 @@
-/* Page behaviour: menu, scroll tours, robot arm panel, email form. */
+/* Page behaviour: menu, scroll tours, email form. */
 (function () {
   const $ = id => document.getElementById(id), root = document.documentElement;
 
@@ -43,6 +43,9 @@
     (function tick(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1300)); dd.textContent = Math.round(goal * (1 - Math.pow(1 - k, 3))) + '+'; if (k < 1) requestAnimationFrame(tick); })(t0);
   });
 
+  // The small space scene behind the portrait holds still for visitors who prefer less motion
+  if (calm.matches) { $('orbits').setCurrentTime(30); $('orbits').pauseAnimations(); }
+
   // Scroll tours
   const tours = [...document.querySelectorAll('.tour')].map(el => {
     const n = +el.dataset.steps, items = [...el.querySelectorAll('.steps li')], dots = document.createElement('div');
@@ -60,7 +63,6 @@
     };
     return tour;
   });
-  let heroStage = null;
   function onScroll() {
     nav.classList.toggle('solid', scrollY > 40);
     let here = -1; targets.forEach((t, i) => { if (t.offsetTop <= scrollY + innerHeight * 0.4) here = i; });
@@ -73,23 +75,6 @@
   // 3D
   function has3D() { try { return !!(window.THREE && window.Stages && document.createElement('canvas').getContext('webgl2')); } catch (e) { return false; } }
   if (!has3D()) { root.classList.add('no3d'); onScroll(); return; }
-
-  // Robot arm panel: the sliders follow the arm until the visitor takes over
-  const arm = RobotArm.create(), done = [...$('done').children], state = $('state'), panel = $('tuner'), drive = $('drive'), knobs = ['turn', 'reach', 'height'];
-  const unit = { turn: v => Math.round(v) + '°', reach: v => Math.round(v * 20) + ' cm', height: v => Math.round(v * 20) + ' cm' }, write = (el, v) => { if (el.textContent !== v) el.textContent = v; };
-  function onArm(a) {
-    write(state, a.word()); done.forEach((d, i) => { d.style.opacity = i < a.placed ? 1 : 0.16; });
-    const at = { turn: a.tip.a * 180 / Math.PI, reach: a.tip.r, height: a.tip.y };
-    knobs.forEach(id => { if (!a.manual) $(id).value = at[id]; write($(id + '-v'), unit[id](a.manual ? +$(id).value : at[id])); });
-  }
-  const refresh = () => { if (heroStage) { heroStage.dirty = true; Stages.kick(); } };
-  function take() { arm.take(Object.fromEntries(knobs.map(id => [id, +$(id).value]))); refresh(); }
-  knobs.forEach(id => { $(id).addEventListener('pointerdown', take); $(id).addEventListener('input', take); });
-  drive.onclick = () => {
-    const open = panel.hidden; panel.hidden = !open; drive.setAttribute('aria-expanded', open);
-    drive.textContent = open ? 'Let it work by itself' : 'Control the robot arm'; if (!open) { arm.resume(); refresh(); }
-  };
-  panel.addEventListener('submit', e => e.preventDefault());
 
   // Name tags that point at parts of the current skill's scene
   const svg = document.querySelector('#skills .labels svg');
@@ -107,7 +92,6 @@
   const fonts = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('700 40px Saira'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
   fonts.catch(() => {}).then(() => {
     const S = Stages;
-    heroStage = new S.Stage($('c-hero'), s => S.hero(s, arm, onArm));
     tours[0].stage = new S.Stage($('c-skills'), s => S.skills(s, labels));
     const cards = [...document.querySelectorAll('.card')].map(card => ({
       canvas: card.querySelector('canvas'),

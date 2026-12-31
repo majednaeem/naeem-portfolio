@@ -16,7 +16,7 @@ awards, and volunteering.
 
 | Section | What's there |
 |---|---|
-| Home | Name, photo, key numbers and skills, with a 3D robot arm building circuit boards that visitors can control |
+| Home | Name, photo, key numbers and skills, with a small space animation behind the photo |
 | About | Who I am |
 | Skills | One small 3D animation for each skill |
 | Projects | Six projects in plain words, each with a labelled 3D model |
@@ -37,11 +37,10 @@ awards, and volunteering.
 | `index.html` | All the text on the site |
 | `css/style.css` | Colours, type and layout |
 | `assets/awards/` | Award photos, named `<award>-<number>.jpg` |
-| `js/arm.js` | The robot arm on the home screen |
 | `js/skills.js` | The six skill animations |
 | `js/models.js` | The 3D models |
 | `js/stages.js` | The drawing engine, project cards and volunteering island |
-| `js/main.js` | Menu, scrolling, robot controls, email form |
+| `js/main.js` | Menu, scrolling, email form |
 
 ## Run locally
 
