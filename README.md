@@ -45,3 +45,7 @@ awards, and volunteering.
 ## Run locally
 
 Open `index.html` in a browser.
+
+## Updating
+
+After changing a CSS or JS file, change the `?v=` number on its link in `index.html`. Browsers then load the new file straight away instead of an old saved copy.
