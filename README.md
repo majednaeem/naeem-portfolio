@@ -16,8 +16,7 @@ awards, and volunteering.
 
 | Section | What's there |
 |---|---|
-| Home | Name, photo, key numbers and skills, with a portrait |
-| About | Who I am |
+| Home | Name, portrait, key numbers and skills |
 | Skills | One small 3D animation for each skill |
 | Projects | Six projects in plain words, each with a labelled 3D model |
 | Volunteering | Eight community activities on one 3D island |
