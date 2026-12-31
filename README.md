@@ -17,7 +17,7 @@ awards, and volunteering.
 | Section | What's there |
 |---|---|
 | Home | A 3D line follower that really follows the line, with live speed and steering controls |
-| About | Who I am and what I build |
+| About | Who I am, with key numbers |
 | Skills | The robot taken apart, one skill per part |
 | Projects | Six projects in plain words, each with a labelled 3D model |
 | Volunteering | Eight community activities on one 3D island |

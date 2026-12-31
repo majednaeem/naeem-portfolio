@@ -36,6 +36,21 @@
   viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
   viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') photo(show.at - 1); if (e.key === 'ArrowRight') photo(show.at + 1); });
 
+  // The small robot crosses the numbers as the page scrolls, and the numbers count up once
+  const track = $('track'), rover = $('rover'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function drive() {
+    const r = track.getBoundingClientRect(), p = calm.matches ? 0.5 : Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height)));
+    rover.style.transform = 'translateX(' + (p * (rover.parentNode.clientWidth + 172) - 129) + 'px)';
+  }
+  const count = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return; count.disconnect(); if (calm.matches) return;
+    track.querySelectorAll('dd').forEach(dd => {
+      const goal = parseInt(dd.textContent, 10), t0 = performance.now();
+      (function tick(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1100)); dd.textContent = Math.round(goal * (1 - Math.pow(1 - k, 3))) + '+'; if (k < 1) requestAnimationFrame(tick); })(t0);
+    });
+  }, { threshold: 0.4 });
+  count.observe(track);
+
   // Scroll tours
   const tours = [...document.querySelectorAll('.tour')].map(el => {
     const n = +el.dataset.steps, items = [...el.querySelectorAll('.steps li')], dots = document.createElement('div');
@@ -60,6 +75,7 @@
     if (innerHeight + scrollY >= document.body.scrollHeight - 4) here = links.length - 1;
     links.forEach((a, i) => a.classList.toggle('here', i === here));
     if (heroStage) { heroStage.progress = Math.min(1, scrollY / innerHeight); heroStage.dirty = true; }
+    drive();
     tours.forEach(t => t.update()); if (window.Stages) Stages.kick();
   }
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
