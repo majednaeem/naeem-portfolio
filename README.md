@@ -16,8 +16,8 @@ awards, and volunteering.
 
 | Section | What's there |
 |---|---|
-| Home | A 3D robot arm that builds circuit boards on a conveyor belt, with sliders to control it yourself |
-| About | Who I am, with key numbers |
+| Home | Name, photo, key numbers and skills, with a 3D robot arm building circuit boards that visitors can control |
+| About | Who I am |
 | Skills | One small 3D animation for each skill |
 | Projects | Six projects in plain words, each with a labelled 3D model |
 | Volunteering | Eight community activities on one 3D island |

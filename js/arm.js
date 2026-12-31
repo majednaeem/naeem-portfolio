@@ -114,31 +114,20 @@
   }
 
   Stages.hero = function (stage, arm, onChange) {
-    const { scene } = stage, bg = new T.Color('#f3ead6'); scene.background = bg; scene.fog = new T.Fog(bg, 13, 30);
-    const ground = new T.Mesh(new T.PlaneGeometry(120, 120), mat('#f1e7d2', { roughness: 0.75 })); ground.rotation.x = -PI / 2; ground.receiveShadow = true; scene.add(ground);
-
-    // Pale copper lines on the floor
-    let seed = 77; const rand = () => { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; }, traces = [], ends = [];
-    for (let b = 0; b < 34; b++) {
-      let x = (rand() - 0.5) * 36, z = (rand() - 0.5) * 32, dir = Math.floor(rand() * 4) * 2; const pts = [[x, z]], n = 2 + Math.floor(rand() * 5);
-      for (let k = 0; k < 4; k++) { const l = 1.5 + rand() * 4.5, a = dir * PI / 4; x += Math.cos(a) * l; z += Math.sin(a) * l; pts.push([x, z]); dir += rand() < 0.5 ? 1 : -1; }
-      for (let i = 0; i < n; i++) { const g = M.ribbon(pts, 0.07, 0.008, false, i * 0.17), p = g.attributes.position, e = p.count - 1; traces.push(g); ends.push([(p.getX(0) + p.getX(1)) / 2, (p.getZ(0) + p.getZ(1)) / 2], [(p.getX(e) + p.getX(e - 1)) / 2, (p.getZ(e) + p.getZ(e - 1)) / 2]); }
-    }
-    const lines = new T.Mesh(T.mergeGeometries(traces), mat('#e0d2b2', { roughness: 0.6 })); lines.receiveShadow = true; scene.add(lines);
-    const ring = new T.RingGeometry(0.035, 0.085, 18); ring.rotateX(-PI / 2); const o = new T.Object3D(), dots = new T.InstancedMesh(ring, M.gold(), ends.length); ends.forEach((v, i) => { o.position.set(v[0], 0.014, v[1]); o.updateMatrix(); dots.setMatrixAt(i, o.matrix); }); scene.add(dots);
+    const { scene } = stage, o = new T.Object3D();   // no background: the page and the portrait show through
 
     // Conveyor belt
-    add(scene, box(40, 0.1, 1.66, 0.03), mat('#2a323d', { roughness: 0.85 }), 0, BOARD - 0.11, BELT_Z);
+    add(scene, box(40, 0.1, 1.66, 0.03), mat('#27324a', { roughness: 0.8 }), 0, BOARD - 0.11, BELT_Z);
     for (const z of [-0.88, 0.88]) { add(scene, box(40, 0.2, 0.1, 0.03), white(), 0, BOARD - 0.12, BELT_Z + z); add(scene, box(40, 0.035, 0.012, 0), mat(C.orange), 0, BOARD - 0.12, BELT_Z + z + Math.sign(z) * 0.052); }
     for (let x = -18; x <= 18; x += 3) for (const z of [-0.8, 0.8]) add(scene, box(0.12, 0.34, 0.12, 0.02), dark(), x + 1.5, 0.17, BELT_Z + z);
-    const GAP = 0.6, ribs = new T.InstancedMesh(box(0.05, 0.012, 1.6, 0), mat('#3c4754', { roughness: 0.8 }), 66); ribs.receiveShadow = true; ribs.frustumCulled = false; scene.add(ribs);
+    const GAP = 0.6, ribs = new T.InstancedMesh(box(0.05, 0.012, 1.6, 0), mat('#43526f', { roughness: 0.8 }), 66); ribs.receiveShadow = true; ribs.frustumCulled = false; scene.add(ribs);
 
     // Tray
     add(scene, box(1.34, 0.08, 1.46, 0.04), white(), 2.28, TRAY - 0.045, 0.13); add(scene, box(0.9, TRAY - 0.08, 1, 0.04), dark(), 2.28, (TRAY - 0.08) / 2, 0.13);
     for (const p of PARTS) add(scene, box(p.w + 0.06, 0.006, 0.06, 0), mat('#c5d3ea'), p.tray[0], TRAY - 0.004, p.tray[1]).castShadow = false;
 
     const boards = [0, 1].map(() => boardModel(scene)), sets = [0, 1].map(() => PARTS.map((p, i) => { const g = partModel(i); scene.add(g); return g; })), pose = armModel(scene);
-    const look = new T.Vector3(), TRAVEL = 9; let az = 0.42, px = 0, moved = 0, lastBelt = arm.belt;
+    const look = new T.Vector3(), TRAVEL = 9; let az = 0.16, px = 0, moved = 0, lastBelt = arm.belt;
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') px = e.clientX / innerWidth - 0.5; }, { passive: true });
     stage.light(-4.5, 11, 7.5, 6.5); stage.sun.target.position.set(0.6, 0, 1);
 
@@ -158,9 +147,8 @@
           if (g.userData.glow) g.userData.glow.emissiveIntensity = 0.15 + arm.lit * (1.8 + Math.sin(t * 7));
         });
       });
-      az += (0.36 + Math.sin(t * 0.2) * 0.1 + px * 0.4 - az) * (1 - Math.exp(-dt * 2));
-      const out = stage.progress; look.set(0.75, 1.2, 0.85); stage.aim(look, 2.3 + out * 1.4, az, 0.36 + out * 0.3, stage.wide ? [0.7, 0.45, 0.52, 0.72] : stage.tall ? [0.5, 0.605, 0.96, 0.33] : [0.5, 0.67, 0.96, 0.28]);
-      const far = stage.camera.position.distanceTo(look); scene.fog.near = far + 3; scene.fog.far = far + 20;   // phones view from further away, so the haze moves with the camera
+      az += (0.16 + Math.sin(t * 0.2) * 0.05 + px * 0.12 - az) * (1 - Math.exp(-dt * 2));
+      look.set(0.5, 1.55, 1); stage.aim(look, 2.1, az, 0.2, stage.w > 860 || stage.w > stage.h * 1.6 ? [0.63, 0.665, 0.5, 0.52] : [0.3, 0.62, 0.7, 0.66]);
     };
   };
   window.RobotArm = { create, LIMITS };

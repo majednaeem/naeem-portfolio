@@ -36,20 +36,12 @@
   viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
   viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') photo(show.at - 1); if (e.key === 'ArrowRight') photo(show.at + 1); });
 
-  // The small robot crosses the numbers as the page scrolls, and the numbers count up once
-  const track = $('track'), rover = $('rover'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  function drive() {
-    const r = track.getBoundingClientRect(), p = calm.matches ? 0.5 : Math.max(0, Math.min(1, (innerHeight - r.top) / (innerHeight + r.height)));
-    rover.style.transform = 'translateX(' + (p * (rover.parentNode.clientWidth + 172) - 129) + 'px)';
-  }
-  const count = new IntersectionObserver(es => {
-    if (!es[0].isIntersecting) return; count.disconnect(); if (calm.matches) return;
-    track.querySelectorAll('dd').forEach(dd => {
-      const goal = parseInt(dd.textContent, 10), t0 = performance.now();
-      (function tick(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1100)); dd.textContent = Math.round(goal * (1 - Math.pow(1 - k, 3))) + '+'; if (k < 1) requestAnimationFrame(tick); })(t0);
-    });
-  }, { threshold: 0.4 });
-  count.observe(track);
+  // The numbers count up once
+  const stats = $('stats'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!calm.matches) stats.querySelectorAll('dd').forEach(dd => {
+    const goal = parseInt(dd.textContent, 10), t0 = performance.now() + 500;
+    (function tick(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1300)); dd.textContent = Math.round(goal * (1 - Math.pow(1 - k, 3))) + '+'; if (k < 1) requestAnimationFrame(tick); })(t0);
+  });
 
   // Scroll tours
   const tours = [...document.querySelectorAll('.tour')].map(el => {
@@ -74,8 +66,6 @@
     let here = -1; targets.forEach((t, i) => { if (t.offsetTop <= scrollY + innerHeight * 0.4) here = i; });
     if (innerHeight + scrollY >= document.body.scrollHeight - 4) here = links.length - 1;
     links.forEach((a, i) => a.classList.toggle('here', i === here));
-    if (heroStage) { heroStage.progress = Math.min(1, scrollY / innerHeight); heroStage.dirty = true; }
-    drive();
     tours.forEach(t => t.update()); if (window.Stages) Stages.kick();
   }
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
@@ -85,7 +75,7 @@
   if (!has3D()) { root.classList.add('no3d'); onScroll(); return; }
 
   // Robot arm panel: the sliders follow the arm until the visitor takes over
-  const arm = RobotArm.create(), done = [...$('done').children], state = $('state'), auto = $('auto'), knobs = ['turn', 'reach', 'height'];
+  const arm = RobotArm.create(), done = [...$('done').children], state = $('state'), panel = $('tuner'), drive = $('drive'), knobs = ['turn', 'reach', 'height'];
   const unit = { turn: v => Math.round(v) + '°', reach: v => Math.round(v * 20) + ' cm', height: v => Math.round(v * 20) + ' cm' }, write = (el, v) => { if (el.textContent !== v) el.textContent = v; };
   function onArm(a) {
     write(state, a.word()); done.forEach((d, i) => { d.style.opacity = i < a.placed ? 1 : 0.16; });
@@ -93,10 +83,13 @@
     knobs.forEach(id => { if (!a.manual) $(id).value = at[id]; write($(id + '-v'), unit[id](a.manual ? +$(id).value : at[id])); });
   }
   const refresh = () => { if (heroStage) { heroStage.dirty = true; Stages.kick(); } };
-  function take() { arm.take(Object.fromEntries(knobs.map(id => [id, +$(id).value]))); auto.hidden = false; refresh(); }
+  function take() { arm.take(Object.fromEntries(knobs.map(id => [id, +$(id).value]))); refresh(); }
   knobs.forEach(id => { $(id).addEventListener('pointerdown', take); $(id).addEventListener('input', take); });
-  auto.onclick = () => { arm.resume(); auto.hidden = true; $('turn').focus({ preventScroll: true }); refresh(); };
-  $('tuner').addEventListener('submit', e => e.preventDefault());
+  drive.onclick = () => {
+    const open = panel.hidden; panel.hidden = !open; drive.setAttribute('aria-expanded', open);
+    drive.textContent = open ? 'Let it work by itself' : 'Control the robot arm'; if (!open) { arm.resume(); refresh(); }
+  };
+  panel.addEventListener('submit', e => e.preventDefault());
 
   // Name tags that point at parts of the current skill's scene
   const svg = document.querySelector('#skills .labels svg');
