@@ -16,7 +16,7 @@ awards, and volunteering.
 
 | Section | What's there |
 |---|---|
-| Home | Name, photo, key numbers and skills, with a small space animation behind the photo |
+| Home | Name, photo, key numbers and skills, with the photo from the World Robot Olympiad 2025 |
 | About | Who I am |
 | Skills | One small 3D animation for each skill |
 | Projects | Six projects in plain words, each with a labelled 3D model |

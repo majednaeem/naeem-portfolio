@@ -43,9 +43,6 @@
     (function tick(now) { const k = Math.min(1, Math.max(0, (now - t0) / 1300)); dd.textContent = Math.round(goal * (1 - Math.pow(1 - k, 3))) + '+'; if (k < 1) requestAnimationFrame(tick); })(t0);
   });
 
-  // The small space scene behind the portrait holds still for visitors who prefer less motion
-  if (calm.matches) { $('orbits').setCurrentTime(30); $('orbits').pauseAnimations(); }
-
   // Scroll tours
   const tours = [...document.querySelectorAll('.tour')].map(el => {
     const n = +el.dataset.steps, items = [...el.querySelectorAll('.steps li')], dots = document.createElement('div');
